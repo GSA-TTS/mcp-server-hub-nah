@@ -68,7 +68,8 @@ func (m *triggers) Trigger(req Request) {
 	if m.toTrigger == nil {
 		m.toTrigger = map[triggerKey]kclient.Object{}
 	}
-	m.toTrigger[triggerKey{req.Name, req.Namespace, req.GVK}] = req.Object
+	// The worker owns a snapshot: callers may mutate req.Object after Trigger returns.
+	m.toTrigger[triggerKey{req.Name, req.Namespace, req.GVK}] = toObject(req.Object)
 	m.kick()
 }
 
